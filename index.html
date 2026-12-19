@@ -52,6 +52,7 @@ h2{font-size:20px;margin:22px 0 2px}
 .sync #syncbtn{display:block}
 .panel{background:var(--plane);border-radius:12px;padding:14px;margin:14px 0}
 .panel[hidden]{display:none}
+.panel:not([hidden]){position:fixed;inset:0;z-index:20;margin:0;border-radius:0;overflow-y:auto;padding:20px max(16px,calc((100vw - 720px)/2)) 40px;background:var(--bg)}
 .panel h3{margin:0 0 6px;font-size:18px}
 .panel p{margin:0 0 8px;font-size:14px;color:var(--soft)}
 textarea{width:100%;min-height:220px;font:16px/1.4 "Hanken Grotesk",system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
@@ -181,7 +182,7 @@ function lyr(t){if(!LN.length||sync)return;let idx=-1;LT.forEach((v,k)=>{if(v!==
  LN.forEach((x,k)=>{const el=$("ln"+k);if(!el)return;el.classList.toggle("cur",k===idx);el.classList.toggle("past",!x.h&&k<idx)});
  const el=$("ln"+idx);if(el){const box=$("lines");box.scrollTop=el.offsetTop-box.offsetTop-box.clientHeight/3}}
 $("lyrsh").onclick=e=>{const open=$("lines").style.display==="none";$("lines").style.display=open?"":"none";e.currentTarget.textContent=open?"Hide":"Show";e.currentTarget.setAttribute("aria-expanded",open)};
-$("lyred").onclick=()=>{$("lyrtext").value=L.text;$("lyrpanel").hidden=false;$("lyrmsg").textContent="";$("lyrpanel").scrollIntoView({behavior:"smooth",block:"start"})};
+$("lyred").onclick=()=>{$("lyrtext").value=L.text;$("lyrpanel").hidden=false;$("lyrmsg").textContent="";$("lyrpanel").scrollTop=0};
 $("lyrclose").onclick=()=>{$("lyrpanel").hidden=true};
 $("lyrsave").onclick=()=>{const old=L.text;L.text=$("lyrtext").value;if(old!==L.text)L.sync={};saveL();parse();renderL();
  const found=songs.map((s,k)=>s.clips.some(c=>(parts[c.i]||[]).length)?null:s.n).filter(Boolean);
