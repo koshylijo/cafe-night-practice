@@ -11,7 +11,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Hanken Grote
 header{padding:18px 0 10px}
 h1{font-size:clamp(26px,6vw,36px);line-height:1.05;margin:0 0 4px}
 .lead{color:var(--soft);margin:0;font-size:15px}
-#hold{width:100%;max-width:420px;aspect-ratio:16/9;min-height:200px;margin:12px auto 0;border-radius:12px;overflow:hidden;background:#000}
+#hold{position:relative;width:100%;max-width:420px;aspect-ratio:16/9;min-height:200px;margin:12px auto 0;border-radius:12px;overflow:hidden;background:#000}.vp{position:absolute;inset:0;opacity:0;pointer-events:none}.vp.act{opacity:1;pointer-events:auto}.vp iframe{width:100%;height:100%}
 .dock{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0 12px;margin-top:12px}
 .now{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .now b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -77,39 +77,56 @@ const all=[];songs.forEach((s,si)=>s.clips.forEach(c=>{c.i=all.length;c.song=s.n
 const f=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
 const $=id=>document.getElementById(id);
 $("list").innerHTML=songs.map((s,si)=>`<h2>${si+1}. ${s.n}</h2><p class="key">Video key: <b>${s.k}</b> · Lower option: <b>${s.s}</b></p>`+s.clips.map(c=>`<button class="card" data-i="${c.i}" id="c${c.i}"><div class="t">Part ${c.i+1}: ${c.t}</div><div class="m">${f(c.a)} to ${f(c.b)} · <span class="stop">stops at ${f(c.b)}</span></div><div class="bar"><i id="p${c.i}"></i></div></button><a class="yt" href="https://www.youtube.com/watch?v=${c.id}&t=${c.a}s" target="_blank" rel="noopener">Open on YouTube at ${f(c.a)}</a>`).join("")).join("");
-let P=null,ready=false,cur=0,loaded="",auto=false,loop=false,rate=1,drag=false,timer=null,ending=false;
+let cur=0,auto=false,loop=false,rate=1,drag=false,timer=null,ending=false,wait=false;
+const vids=[...new Set(all.map(c=>c.id))],PL={};
 const st=$("status"),sl=$("sl");
-const playing=()=>ready&&P.getPlayerState()===1;
+const pl=()=>PL[all[cur].id];
+const ok=()=>pl()&&pl().ready;
+const state=()=>ok()?pl().p.getPlayerState():-1;
+const playing=()=>state()===1;
+const now=()=>ok()?pl().p.getCurrentTime():all[cur].a;
+function show(){vids.forEach(v=>{const el=$("v_"+v);if(el)el.classList.toggle("act",v===all[cur].id)})}
 function ui(){const c=all[cur];$("nt").textContent=`Part ${cur+1}: ${c.song}`;$("ns").innerHTML=`${c.t} · <span class="stop">stops at ${f(c.b)}</span>`;sl.min=c.a;sl.max=c.b;
- all.forEach(x=>$("c"+x.i).classList.toggle("on",x.i===cur));const p=playing();$("ppi").textContent=p?"❚❚":"▶";$("ppl").textContent=p?"Pause":"Play"}
-function showT(t){const c=all[cur];t=Math.max(c.a,Math.min(c.b,t));if(!drag)sl.value=Math.floor(t);$("tm").textContent=f(drag?+sl.value:t)+" / "+f(c.b);$("p"+cur).style.width=((t-c.a)/(c.b-c.a)*100)+"%"}
-function load(i,at,go=true){if(!ready){st.textContent="The player is still loading. Try again in a moment.";return}cur=i;const c=all[i];ending=false;
- try{P.setVolume(0)}catch(e){}
- if(go)P.loadVideoById({videoId:c.id,startSeconds:at??c.a,endSeconds:c.b});else P.cueVideoById({videoId:c.id,startSeconds:at??c.a,endSeconds:c.b});
- loaded=c.id;try{P.setPlaybackRate(rate)}catch(e){}st.textContent=go?`Playing part ${i+1} of ${all.length}`:`Part ${i+1} is ready. Tap Play.`;ui();showT(at??c.a);tick()}
-function seek(t){const c=all[cur];t=Math.max(c.a,Math.min(c.b-1,t));if(loaded===c.id&&ready&&P.getPlayerState()!==-1&&P.getPlayerState()!==5){P.seekTo(t,true);if(!playing())P.playVideo();showT(t)}else load(cur,t)}
-function tick(){clearInterval(timer);timer=setInterval(()=>{if(!ready||loaded!==all[cur].id)return;const c=all[cur],t=P.getCurrentTime();showT(t);
- if(playing()){const v=Math.max(0,Math.min(1,(t-c.a)/1,(c.b-t)/2));try{P.setVolume(Math.round(v*100))}catch(e){}}
- if(t>=c.b-0.25&&playing()&&!ending){ending=true;P.pauseVideo();done()}},150)}
-function done(){const c=all[cur];showT(c.b);if(loop){load(cur,c.a);return}if(auto&&cur<all.length-1){load(cur+1);return}
+ all.forEach(x=>$("c"+x.i).classList.toggle("on",x.i===cur));const p=playing();$("ppi").textContent=wait?"…":p?"❚❚":"▶";$("ppl").textContent=wait?"Loading":p?"Pause":"Play"}
+function showT(t){const c=all[cur];t=Math.max(c.a,Math.min(c.b,t));if(!drag)sl.value=Math.floor(t);$("tm").textContent=f(drag?+sl.value:t)+" / "+f(c.b);all.forEach(x=>{if(x.i!==cur&&x.id===c.id)return});$("p"+cur).style.width=((t-c.a)/(c.b-c.a)*100)+"%"}
+function stopOthers(){vids.forEach(v=>{const o=PL[v];if(v!==all[cur].id&&o&&o.ready&&o.p.getPlayerState()===1&&!o.pre)o.p.pauseVideo()})}
+function prebuffer(){const n=all[cur+1];if(!n||n.id===all[cur].id)return;const o=PL[n.id];if(!o||!o.ready||o.buf===n.a)return;o.buf=n.a;o.pre=true;try{o.p.mute();o.p.seekTo(n.a,true)}catch(e){o.pre=false}}
+function play(i,at){const c=all[i];const o=PL[c.id];if(!o||!o.ready){st.textContent="The player is still loading. Try again in a moment.";return}
+ if(i!==cur)$("p"+cur).style.width="0%";cur=i;ending=false;show();stopOthers();
+ o.pre=false;try{o.p.unMute();o.p.setVolume(0);o.p.setPlaybackRate(rate)}catch(e){}
+ o.p.seekTo(at??c.a,true);o.p.playVideo();
+ if(o.p.getPlayerState()!==1){wait=true}st.textContent=`Playing part ${i+1} of ${all.length}`;ui();showT(at??c.a);tick()}
+function select(i){if(playing())pl().p.pauseVideo();cur=i;ending=false;show();ui();showT(all[i].a);st.textContent=`Part ${i+1} is ready. Tap Play.`}
+function seek(t){const c=all[cur];t=Math.max(c.a,Math.min(c.b-1,t));if(playing()){pl().p.seekTo(t,true);showT(t)}else play(cur,t)}
+function tick(){clearInterval(timer);timer=setInterval(()=>{if(!ok())return;const c=all[cur],p=pl().p,t=p.getCurrentTime();showT(t);
+ if(playing()){const v=Math.max(0,Math.min(1,(t-c.a+0.05)/1,(c.b-t)/2));try{p.setVolume(Math.round(v*100))}catch(e){}}
+ if(t>=c.b-0.25&&playing()&&!ending){ending=true;p.pauseVideo();done()}},150)}
+function done(){const c=all[cur];showT(c.b);if(loop){play(cur,c.a);return}if(auto&&cur<all.length-1){play(cur+1);return}
  st.textContent=auto?"All six parts done":(cur<all.length-1?`Part ${cur+1} finished. Tap Next for part ${cur+2}.`:"That was the last part.");ui()}
-$("pp").onclick=()=>{if(!ready)return;if(playing()){P.pauseVideo();st.textContent="Paused"}else if(loaded===all[cur].id&&P.getCurrentTime()<all[cur].b-0.5&&P.getPlayerState()!==5&&P.getPlayerState()!==-1){P.playVideo();st.textContent=`Playing part ${cur+1} of ${all.length}`}else load(cur);setTimeout(ui,250)};
-$("next").onclick=()=>{if(cur<all.length-1)load(cur+1);else st.textContent="That was the last part."};
-$("prev").onclick=()=>{const t=(ready&&loaded===all[cur].id)?P.getCurrentTime():all[cur].a;if(t-all[cur].a>3||cur===0)load(cur);else load(cur-1)};
-$("b5").onclick=()=>seek(((ready&&loaded===all[cur].id)?P.getCurrentTime():all[cur].a)-5);
-$("f5").onclick=()=>seek(((ready&&loaded===all[cur].id)?P.getCurrentTime():all[cur].a)+5);
+$("pp").onclick=()=>{if(!ok())return;if(playing()){pl().p.pauseVideo();st.textContent="Paused";setTimeout(ui,200);return}const t=now(),c=all[cur];play(cur,(t>c.a&&t<c.b-0.5)?t:c.a)};
+$("next").onclick=()=>{if(cur<all.length-1)play(cur+1);else st.textContent="That was the last part."};
+$("prev").onclick=()=>{if(now()-all[cur].a>3||cur===0)play(cur);else play(cur-1)};
+$("b5").onclick=()=>seek(now()-5);
+$("f5").onclick=()=>seek(now()+5);
 $("auto").onclick=e=>{auto=!auto;e.currentTarget.setAttribute("aria-pressed",auto);st.textContent=auto?"Play all is on: each part moves on to the next by itself.":"Play all is off: tap Next to move on."};
 $("loop").onclick=e=>{loop=!loop;e.currentTarget.setAttribute("aria-pressed",loop);st.textContent=loop?"Loop is on: this part repeats.":"Loop is off."};
-$("speed").onclick=()=>{rate=rate===1?0.75:1;$("spi").textContent=rate+"×";if(ready)try{P.setPlaybackRate(rate)}catch(e){}st.textContent=`Speed ${rate}×`};
+$("speed").onclick=()=>{rate=rate===1?0.75:1;$("spi").textContent=rate+"×";vids.forEach(v=>{try{PL[v]?.p.setPlaybackRate(rate)}catch(e){}});st.textContent=`Speed ${rate}×`};
 sl.addEventListener("input",()=>{drag=true;$("tm").textContent=f(+sl.value)+" / "+f(all[cur].b)});
 sl.addEventListener("change",()=>{drag=false;seek(+sl.value)});
-$("list").addEventListener("click",e=>{const b=e.target.closest(".card");if(b)load(+b.dataset.i)});
+$("list").addEventListener("click",e=>{const b=e.target.closest(".card");if(b)play(+b.dataset.i)});
 ui();
-window.onYouTubeIframeAPIReady=()=>{const d=document.createElement("div");d.id="yt";$("hold").appendChild(d);
- P=new YT.Player("yt",{width:"100%",height:"100%",playerVars:{playsinline:1,rel:0},
- events:{onReady:()=>{ready=true;load(0,null,false)},
-  onStateChange:e=>{if(e.data===0&&!ending){ending=true;done()}ui()},
-  onError:()=>{st.textContent=`Part ${cur+1} won't play here. Use its "Open on YouTube" link.`;if(auto&&cur<all.length-1)setTimeout(()=>load(cur+1),2000)}}})};
+window.onYouTubeIframeAPIReady=()=>{let n=0;vids.forEach(v=>{const d=document.createElement("div");d.id="v_"+v;d.className="vp";const inner=document.createElement("div");inner.id="y_"+v;d.appendChild(inner);$("hold").appendChild(d);
+ const first=all.find(c=>c.id===v);
+ PL[v]={ready:false,pre:false,buf:first.a,p:new YT.Player("y_"+v,{width:"100%",height:"100%",videoId:v,playerVars:{playsinline:1,rel:0,start:first.a},
+ events:{onReady:()=>{PL[v].ready=true;if(++n===vids.length)st.textContent="Ready. Tap Play, or tap any part below."},
+  onStateChange:e=>{const o=PL[v];
+   if(e.data===1&&o.pre){o.p.pauseVideo();o.p.unMute();o.pre=false;return}
+   if(v!==all[cur].id)return;
+   if(e.data===1){wait=false;prebuffer()}
+   if(e.data===3)wait=true;
+   if(e.data===0&&!ending){ending=true;done()}ui()},
+  onError:()=>{if(v!==all[cur].id)return;wait=false;st.textContent=`Part ${cur+1} won't play here. Use its "Open on YouTube" link.`;ui();if(auto&&cur<all.length-1)setTimeout(()=>play(cur+1),2000)}}})}});
+ show()};
 const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{st.textContent="YouTube didn't load. Check your connection, or use the Open on YouTube links."};document.head.appendChild(s);
 }
 </script></body></html>
