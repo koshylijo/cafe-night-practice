@@ -60,6 +60,7 @@ textarea{width:100%;min-height:220px;font:16px/1.4 "Hanken Grotesk",system-ui,sa
 .prow button{border-radius:999px;padding:8px 16px}
 .prow .go{background:var(--acc);color:var(--accInk)}
 @media(prefers-reduced-motion:reduce){#lines{scroll-behavior:auto}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);max-width:min(92vw,560px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:15px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}#toast.show{opacity:1;transform:translate(-50%,0)}
 footer{color:var(--soft);font-size:14px;margin:28px 0 48px}footer p{margin:0 0 8px}
 @media(min-width:760px){.btns small{font-size:13px}}
 </style></head><body>
@@ -86,12 +87,13 @@ footer{color:var(--soft);font-size:14px;margin:28px 0 48px}footer p{margin:0 0 8
 <h3>Paste the words</h3>
 <p>Paste all four songs at once, one song after another, each starting with its title line, for example "Aao Aao Immanuel". For song 4, keep the "Duniya", "Bharat" and "Canada" lines so each verse goes with its part. Lines like "Chorus" or "Verse 1" show as small headings. The words stay only in this browser on this device.</p>
 <textarea id="lyrtext" aria-label="Song words" placeholder="Paste the words for all four songs here"></textarea>
-<div class="prow"><button class="go" id="lyrsave">Save words</button><button id="lyrclear">Clear all words</button><button id="lyrclose">Close</button></div>
+<div id="orph" hidden style="margin-top:10px;padding:10px;border-radius:10px;background:var(--plane)"><p id="orphn" style="color:var(--ink);font-size:15px"></p><div class="prow"><select id="orphs" aria-label="Song for these lines" style="font:16px inherit;min-height:44px;border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)"><option value="0">1. Aao Aao Immanuel</option><option value="1">2. Masiha Aaya Hai</option><option value="2">3. Sun Lo Mere Bhaiyo</option><option value="3">4. Duniya Ke Kone Kone Me</option></select><button class="go" id="orphgo">Use this song</button></div></div>
+<div class="prow"><button type="button" class="go" id="lyrsave">Save words</button><button id="lyrclear">Clear all words</button><button id="lyrclose">Close</button></div>
+<p id="lyrmsg" role="status" style="margin-top:8px;color:var(--ink);font-size:15px"></p>
 <h3 style="margin-top:18px">Share with the words</h3>
 <p>This makes a link that carries your words and line timings inside it. Anyone who opens it gets the words on their own phone or iPad, and they're never stored on a website. Send it to your own iPad too. The plain page address still opens with no words.</p>
 <div class="prow"><button class="go" id="share">Share link with words</button></div>
 <textarea id="shareout" style="min-height:70px;margin-top:8px" aria-label="Link with words" readonly hidden></textarea>
-<p id="lyrmsg" role="status" style="margin-top:8px"></p>
 </section>
 <main id="list"></main>
 <footer>
@@ -155,19 +157,21 @@ $("list").addEventListener("click",e=>{const b=e.target.closest(".card");if(b)pl
 const KEY="cn-lyrics-v1";let L={text:"",sync:{}};try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&typeof j.text==="string")L={text:j.text,sync:j.sync||{}}}catch(e){}
 const saveL=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){$("lyrmsg").textContent="This browser won't save the words (private browsing?)."}};
 all.forEach(c=>{c.kw=/duniya verse/i.test(c.t)?"duniya":/bharat/i.test(c.t)?"bharat":/canada/i.test(c.t)?"canada":null});
-const TITLES=[/^aa?o+ aa?o+ (i|e)m+an+u+e+l/,/^ma?a?s+h?i?y?a+h? aa?y?a+ hai/,/^sun lo mere bh?a+i/,/^duniya ke kone kone me/];
+const TITLES=[n=>/\baa?o+\b/.test(n)&&/\b(i|e)m+a+n+u+e+l\b/.test(n),n=>/\b(ma?s+h?e*i*y?a+h?|masih)\b/.test(n)&&/\b(aa?y?a+|aaya)\b/.test(n)&&/\bhai\b/.test(n),n=>/\bsun\s*lo\b/.test(n)&&/\bbh?a+i/.test(n),n=>/\bduniya\b/.test(n)&&/\bkone\s+kone\b/.test(n)];
 const norm=x=>x.toLowerCase().normalize("NFKD").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
 const isHead=x=>/^(chorus|verse|pre ?chorus|bridge|tag|outro|intro|refrain|repeat)\b/.test(norm(x));
 let parts={};
-function parse(){parts={};const songsL=[[],[],[],[]],seen=[];let si=-1;
- L.text.split(/\r?\n/).forEach(raw=>{const line=raw.trim();if(!line)return;const n=norm(line);if(/click here|youtube/.test(n))return;
-  for(let k=0;k<4;k++){if(!seen[k]&&TITLES[k].test(n)){seen[k]=1;si=k;return}}
-  if(si>=0)songsL[si].push(line)});
+let orphans=[];
+function parse(){parts={};orphans=[];const songsL=[[],[],[],[]],seen=[];let si=-1;
+ L.text.split(/\r?\n/).forEach(raw=>{const line=raw.trim();if(!line)return;const n=norm(line);if(!n||/click here|youtube|listen on/.test(n))return;
+  if(n.split(" ").length<=8)for(let k=0;k<4;k++){if(!seen[k]&&TITLES[k](n)){seen[k]=1;si=k;return}}
+  if(si>=0)songsL[si].push(line);else orphans.push(line)});
  songs.forEach((s,k)=>{const ls=songsL[k];const ps=s.clips;
   if(ps.length===1){parts[ps[0].i]=ls;return}
   let curP=null;const buckets={};ps.forEach(c=>buckets[c.i]=[]);
   ls.forEach(line=>{const n=norm(line);const hit=ps.find(c=>c.kw&&n===c.kw);if(hit){curP=hit.i;return}if(curP===null)curP=ps[0].i;buckets[curP].push(line)});
   ps.forEach(c=>parts[c.i]=buckets[c.i].length?buckets[c.i]:ls)})}
+function toast(msg){let t=$("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),6000)}
 let LN=[],LT=[],lastLine=-2,sync=false,syncIdx=0;
 const esc=x=>x.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 function renderL(){const c=all[cur];const ls=parts[c.i]||[];LN=ls.map(x=>({t:x,h:isHead(x)}));lastLine=-2;
@@ -184,10 +188,20 @@ function lyr(t){if(!LN.length||sync)return;let idx=-1;LT.forEach((v,k)=>{if(v!==
 $("lyrsh").onclick=e=>{const open=$("lines").style.display==="none";$("lines").style.display=open?"":"none";e.currentTarget.textContent=open?"Hide":"Show";e.currentTarget.setAttribute("aria-expanded",open)};
 $("lyred").onclick=()=>{$("lyrtext").value=L.text;$("lyrpanel").hidden=false;$("lyrmsg").textContent="";$("lyrpanel").scrollTop=0};
 $("lyrclose").onclick=()=>{$("lyrpanel").hidden=true};
-$("lyrsave").onclick=()=>{const old=L.text;L.text=$("lyrtext").value;if(old!==L.text)L.sync={};saveL();parse();renderL();
- const found=songs.map((s,k)=>s.clips.some(c=>(parts[c.i]||[]).length)?null:s.n).filter(Boolean);
- const counts=songs.map(s=>`${s.n}: ${new Set(s.clips.flatMap(c=>parts[c.i]||[])).size} lines`).join(" · ");
- $("lyrmsg").textContent=(found.length?`Saved, but I couldn't find the title line for: ${found.join(", ")}. `:"Saved. ")+counts+". Play each part to check the words match."};
+function report(){const counts=songs.map((s,k)=>({n:s.n,c:new Set(s.clips.flatMap(c=>parts[c.i]||[])).size}));
+ const miss=counts.filter(x=>!x.c).map(x=>x.n);const found=4-miss.length;
+ return {found,miss,text:`Saved: words found for ${found} of 4 songs.`+(miss.length?` Missing: ${miss.join(", ")}.`:"")}}
+function btnMsg(t){const b=$("lyrsave");b.textContent=t;clearTimeout(b._h);b._h=setTimeout(()=>b.textContent="Save words",4000)}
+function saveWords(){btnMsg("Saving…");let ok=true;const old=L.text;L.text=$("lyrtext").value;if(old!==L.text)L.sync={};
+ try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){ok=false}
+ try{parse();shownPart=-1;renderL();shownPart=cur}catch(e){toast("Saved, but I couldn't read the words: "+e.message);return}
+ const r=report();const lost=orphans.length>1;btnMsg(`Saved: ${r.found} of 4 songs`);
+ $("lyrmsg").textContent=r.text+(ok?"":" This browser won't keep them after you close it (private browsing?).");
+ $("orph").hidden=!lost;
+ if(lost){$("orphn").textContent=`${orphans.length} lines at the top aren't under a song title. Which song are they?`;$("lyrpanel").scrollTop=$("lyrpanel").scrollHeight;toast(r.text+" Some lines need a song, see the box.");return}
+ $("lyrpanel").hidden=true;toast(r.text+(r.miss.length?" Open Add or edit to check the title lines.":""));st.textContent=r.text}
+$("lyrsave").addEventListener("click",e=>{e.preventDefault();saveWords()});
+$("orphgo").addEventListener("click",()=>{const k=+$("orphs").value;$("lyrtext").value=songs[k].n+"\n"+$("lyrtext").value;saveWords()});
 $("lyrclear").onclick=()=>{if($("lyrclear").dataset.sure!=="1"){$("lyrclear").dataset.sure="1";$("lyrclear").textContent="Tap again to clear";setTimeout(()=>{$("lyrclear").dataset.sure="";$("lyrclear").textContent="Clear all words"},8000);return}
  L={text:"",sync:{}};saveL();$("lyrtext").value="";parse();renderL();$("lyrclear").dataset.sure="";$("lyrclear").textContent="Clear all words";$("lyrmsg").textContent="All words cleared from this device."};
 const b64u=u8=>{let x="";u8.forEach(c=>x+=String.fromCharCode(c));return btoa(x).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
