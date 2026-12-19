@@ -251,12 +251,12 @@ $("share").onclick=async()=>{if(!L.songs.some(x=>x.trim())){toast("Save some wor
  if(navigator.share){try{await navigator.share({title:"Café Night Hindi songs practice",url});return}catch(e){if(e.name==="AbortError")return}}
  try{await navigator.clipboard.writeText(url);toast("Link copied. Paste it into a message.")}catch(e){const o=$("shareout");o.hidden=false;o.value=url;o.select();toast("Copy the link from the box.")}};
 $("share2").onclick=()=>$("share").onclick();
-(async()=>{const h=location.hash;if(!h.startsWith("#w="))return;
- try{const j=await unpack(h.slice(3));let sg=Array.isArray(j.songs)?j.songs:(typeof j.text==="string"?splitAll(j.text).songs:null);if(!sg)throw 0;
+const HASH=location.hash;if(HASH){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+function loadHash(){const h=HASH;if(!h||h.indexOf("#w=")!==0)return;
+ (async()=>{try{const j=await Promise.race([unpack(h.slice(3)),new Promise((ok,no)=>setTimeout(()=>no(new Error("slow")),8000))]);let sg=Array.isArray(j.songs)?j.songs:(typeof j.text==="string"?splitAll(j.text).songs:null);if(!sg)throw 0;
   sg=sg.concat(["","","",""]).slice(0,4).map(x=>typeof x==="string"?x:"");
   L={songs:sg,sync:j.sync||{}};saveL();parse();shownPart=-1;renderL();shownPart=cur;toast("Loaded the words from your link.")}
- catch(e){toast("The words in that link couldn't be read. Ask for the link again.")}
- history.replaceState(null,"",location.pathname)})();
+ catch(e){try{toast("The words in that link couldn't be read. The songs still play.")}catch(x){}}})()}
 $("syncm").onclick=e=>{sync=!sync;e.currentTarget.setAttribute("aria-pressed",sync);$("lyr").classList.toggle("sync",sync);
  if(sync){if(!LN.some(x=>!x.h)){st.textContent="Add the words first, then sync.";sync=false;e.currentTarget.setAttribute("aria-pressed",false);$("lyr").classList.remove("sync");return}
   syncIdx=0;L.syncTmp=[];LN.forEach((x,k)=>{const el=$("ln"+k);el.classList.remove("cur","past")});st.textContent=`Sync: Play part ${cur+1}, then tap the yellow button as each line starts.`;play(cur)}
@@ -280,6 +280,7 @@ window.onYouTubeIframeAPIReady=()=>{let n=0;vids.forEach(v=>{const d=document.cr
   onError:()=>{if(v!==all[cur].id)return;wait=false;st.textContent=`Part ${cur+1} won't play here. Use its "Open on YouTube" link.`;ui();if(auto&&cur<all.length-1)setTimeout(()=>play(cur+1),2000)}}})}});
  show()};
 const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{st.textContent="YouTube didn't load. Check your connection, or use the Open on YouTube links."};document.head.appendChild(s);
+setTimeout(()=>{try{loadHash()}catch(e){}},300);
 setTimeout(()=>{if(!vids.some(v=>PL[v]&&PL[v].ready))st.textContent="YouTube is slow to load here. Check the connection and reload, or use the Open on YouTube links."},12000);
 }
 </script></body></html>
