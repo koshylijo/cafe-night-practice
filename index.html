@@ -188,7 +188,7 @@ $("lyrsave").onclick=()=>{const old=L.text;L.text=$("lyrtext").value;if(old!==L.
  const found=songs.map((s,k)=>s.clips.some(c=>(parts[c.i]||[]).length)?null:s.n).filter(Boolean);
  const counts=songs.map(s=>`${s.n}: ${new Set(s.clips.flatMap(c=>parts[c.i]||[])).size} lines`).join(" · ");
  $("lyrmsg").textContent=(found.length?`Saved, but I couldn't find the title line for: ${found.join(", ")}. `:"Saved. ")+counts+". Play each part to check the words match."};
-$("lyrclear").onclick=()=>{if($("lyrclear").dataset.sure!=="1"){$("lyrclear").dataset.sure="1";$("lyrclear").textContent="Tap again to clear";setTimeout(()=>{$("lyrclear").dataset.sure="";$("lyrclear").textContent="Clear all words"},3000);return}
+$("lyrclear").onclick=()=>{if($("lyrclear").dataset.sure!=="1"){$("lyrclear").dataset.sure="1";$("lyrclear").textContent="Tap again to clear";setTimeout(()=>{$("lyrclear").dataset.sure="";$("lyrclear").textContent="Clear all words"},8000);return}
  L={text:"",sync:{}};saveL();$("lyrtext").value="";parse();renderL();$("lyrclear").dataset.sure="";$("lyrclear").textContent="Clear all words";$("lyrmsg").textContent="All words cleared from this device."};
 const b64u=u8=>{let x="";u8.forEach(c=>x+=String.fromCharCode(c));return btoa(x).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 const ub64=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");const x=atob(t);return Uint8Array.from(x,c=>c.charCodeAt(0))};
