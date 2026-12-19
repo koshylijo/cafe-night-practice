@@ -4,14 +4,15 @@
 <title>Café Night Hindi songs practice</title>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#141414,#f2f2ee);--soft:light-dark(#5b5b57,#b9b9b2);--plane:light-dark(#ececE8,#2a2a28);--line:light-dark(#d8d8d4,#3a3a37);--acc:#b3202e;--accInk:#ffffff;--pine:#1e6b45;--pineInk:#ffffff;--gold:#d4af37}
+:root{--bg:#1a1a19;--ink:#f2f2ee;--soft:#b9b9b2;--plane:#2a2a28;--line:#3a3a37;--acc:#b3202e;--accInk:#ffffff;--pine:#1e6b45;--pineInk:#ffffff;--gold:#d4af37}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#141414,#f2f2ee);--soft:light-dark(#5b5b57,#b9b9b2);--plane:light-dark(#ececE8,#2a2a28);--line:light-dark(#d8d8d4,#3a3a37);--acc:#b3202e;--accInk:#ffffff;--pine:#1e6b45;--pineInk:#ffffff;--gold:#d4af37}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Hanken Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 header{padding:14px 0 4px}
 h1{font-size:clamp(26px,6vw,36px);line-height:1.05;margin:0 0 4px}h1::after{content:" ✦";color:var(--gold);font-size:.6em;vertical-align:middle}
 .lead{color:var(--soft);margin:0;font-size:15px}
-#hold{position:relative;width:100%;max-width:300px;aspect-ratio:16/9;margin:10px auto 0;border-radius:12px;overflow:hidden;background:#000}.vp{position:absolute;inset:0;opacity:0;pointer-events:none}.vp.act{opacity:1;pointer-events:auto}.vp iframe{width:100%;height:100%}
+#hold{position:relative;width:100%;max-width:300px;aspect-ratio:16/9;margin:10px auto 0;border-radius:12px;overflow:hidden;background:#000}.vp{position:absolute;inset:0;opacity:0;pointer-events:none}#hold.tapme{outline:4px solid var(--acc);outline-offset:3px;animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{outline-color:var(--gold)}}#tapmsg{position:absolute;left:0;right:0;top:0;z-index:3;background:var(--acc);color:var(--accInk);font-weight:700;font-size:15px;text-align:center;padding:6px;pointer-events:none}#tapmsg[hidden]{display:none}@media(prefers-reduced-motion:reduce){#hold.tapme{animation:none}}.vp.act{opacity:1;pointer-events:auto}.vp iframe{width:100%;height:100%}
 .dock{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0 12px;margin-top:12px}
 .now{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .now b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -79,7 +80,7 @@ footer{color:var(--soft);font-size:14px;margin:28px 0 48px}footer p{margin:0 0 8
 </style></head><body>
 <div class="wrap">
 <header><h1>Café Night Hindi songs</h1><p class="lead">Each part plays only what we sing. Tap a part below to play it, or use the controls.</p>
-<div id="hold"></div></header>
+<div id="hold"><div id="tapmsg" hidden>Tap the video once to start</div></div></header>
 <div class="dock" role="region" aria-label="Player controls">
 <div class="now"><b id="nt">Part 1: Aao Aao Immanuel</b><span id="tm">0:17 / 1:33</span></div>
 <div class="sub" id="ns">Verse 1, pre-chorus and chorus · <span class="stop">stops at 1:33</span></div>
@@ -133,7 +134,7 @@ const f=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
 const $=id=>document.getElementById(id);
 $("list").innerHTML=songs.map((s,si)=>`<h2>${si+1}. ${s.n}</h2><p class="key">Video key: <b>${s.k}</b> · Lower option: <b>${s.s}</b></p>`+s.clips.map(c=>`<button class="card" data-i="${c.i}" id="c${c.i}"><div class="t">Part ${c.i+1}: ${c.t}</div><div class="m">${f(c.a)} to ${f(c.b)} · <span class="stop">stops at ${f(c.b)}</span></div><div class="bar"><i id="p${c.i}"></i></div></button><a class="yt" href="https://www.youtube.com/watch?v=${c.id}&t=${c.a}s" target="_blank" rel="noopener">Open on YouTube at ${f(c.a)}</a>`).join("")).join("");
 let cur=0,auto=false,loop=false,rate=1,drag=false,timer=null,ending=false,wait=false;
-const vids=[...new Set(all.map(c=>c.id))],PL={};
+const vids=[...new Set(all.map(c=>c.id))],PL={};const TOUCH=matchMedia('(pointer:coarse)').matches||/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const st=$("status"),sl=$("sl");
 const pl=()=>PL[all[cur].id];
 const ok=()=>pl()&&pl().ready;
@@ -150,8 +151,12 @@ function prebuffer(){const n=all[cur+1];if(!n||n.id===all[cur].id)return;const o
 function play(i,at){const c=all[i];const o=PL[c.id];if(!o||!o.ready){st.textContent="The player is still loading. Try again in a moment.";return}
  if(i!==cur)$("p"+cur).style.width="0%";cur=i;ending=false;show();stopOthers();
  o.pre=false;try{o.p.unMute();o.p.setVolume(0);o.p.setPlaybackRate(rate)}catch(e){}
- o.p.seekTo(at??c.a,true);o.p.playVideo();
- if(o.p.getPlayerState()!==1){wait=true}st.textContent=`Playing part ${i+1} of ${all.length}`;ui();showT(at??c.a);tick()}
+ o.p.seekTo(at==null?c.a:at,true);o.p.playVideo();
+ if(o.p.getPlayerState()!==1){wait=true}st.textContent=`Playing part ${i+1} of ${all.length}`;ui();showT(at==null?c.a:at);tick();watchStall()}
+let stallT=null;
+function watchStall(){clearTimeout(stallT);hideTap();stallT=setTimeout(()=>{if(!playing())showTap()},3000)}
+function showTap(){$("hold").classList.add("tapme");$("tapmsg").hidden=false;wait=false;ui();st.textContent="Tap the video once to start it. After that, the buttons work on their own.";$("hold").scrollIntoView({behavior:"smooth",block:"center"})}
+function hideTap(){$("hold").classList.remove("tapme");$("tapmsg").hidden=true}
 function select(i){if(playing())pl().p.pauseVideo();cur=i;ending=false;show();ui();showT(all[i].a);st.textContent=`Part ${i+1} is ready. Tap Play.`}
 function seek(t){const c=all[cur];t=Math.max(c.a,Math.min(c.b-1,t));if(playing()){pl().p.seekTo(t,true);showT(t)}else play(cur,t)}
 function tick(){clearInterval(timer);timer=setInterval(()=>{if(!ok())return;const c=all[cur],p=pl().p,t=p.getCurrentTime();showT(t);lyr(t);
@@ -166,7 +171,7 @@ $("b5").onclick=()=>seek(now()-5);
 $("f5").onclick=()=>seek(now()+5);
 $("auto").onclick=e=>{auto=!auto;e.currentTarget.setAttribute("aria-pressed",auto);st.textContent=auto?"Play all is on: each part moves on to the next by itself.":"Play all is off: tap Next to move on."};
 $("loop").onclick=e=>{loop=!loop;e.currentTarget.setAttribute("aria-pressed",loop);st.textContent=loop?"Loop is on: this part repeats.":"Loop is off."};
-$("speed").onclick=()=>{rate=rate===1?0.75:1;$("spi").textContent=rate+"×";vids.forEach(v=>{try{PL[v]?.p.setPlaybackRate(rate)}catch(e){}});st.textContent=`Speed ${rate}×`};
+$("speed").onclick=()=>{rate=rate===1?0.75:1;$("spi").textContent=rate+"×";vids.forEach(v=>{try{PL[v]&&PL[v].p.setPlaybackRate(rate)}catch(e){}});st.textContent=`Speed ${rate}×`};
 sl.addEventListener("input",()=>{drag=true;$("tm").textContent=f(+sl.value)+" / "+f(all[cur].b)});
 sl.addEventListener("change",()=>{drag=false;seek(+sl.value)});
 $("list").addEventListener("click",e=>{const b=e.target.closest(".card");if(b)play(+b.dataset.i)});
@@ -234,11 +239,12 @@ $("lyrclear").onclick=()=>{const b=$("lyrclear");if(b.dataset.sure!=="1"){b.data
  L={songs:["","","",""],sync:{}};saveL();fillBoxes();parse();renderL();b.dataset.sure="";b.textContent="Clear all words";toast("All words cleared from this device.")};
 const b64u=u8=>{let x="";u8.forEach(c=>x+=String.fromCharCode(c));return btoa(x).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 const ub64=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");const x=atob(t);return Uint8Array.from(x,c=>c.charCodeAt(0))};
+const loadPako=()=>window.pako?Promise.resolve(window.pako):new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js";sc.onload=()=>ok(window.pako);sc.onerror=no;document.head.appendChild(sc)});
 async function pack(o){const raw=new TextEncoder().encode(JSON.stringify(o));
- if(window.CompressionStream){const cs=new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"));return "z"+b64u(new Uint8Array(await new Response(cs).arrayBuffer()))}
- return "p"+b64u(raw)}
+ if(window.CompressionStream&&Blob.prototype.stream){const cs=new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"));return "z"+b64u(new Uint8Array(await new Response(cs).arrayBuffer()))}
+ try{const pk=await loadPako();return "z"+b64u(pk.deflateRaw(raw))}catch(e){return "p"+b64u(raw)}}
 async function unpack(t){const kind=t[0],u8=ub64(t.slice(1));let raw=u8;
- if(kind==="z"){const ds=new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw"));raw=new Uint8Array(await new Response(ds).arrayBuffer())}
+ if(kind==="z"){if(window.DecompressionStream&&Blob.prototype.stream){const ds=new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw"));raw=new Uint8Array(await new Response(ds).arrayBuffer())}else{raw=(await loadPako()).inflateRaw(u8)}}
  return JSON.parse(new TextDecoder().decode(raw))}
 $("share").onclick=async()=>{if(!L.songs.some(x=>x.trim())){toast("Save some words first.");return}
  const url=location.origin+location.pathname+"#w="+await pack({songs:L.songs,sync:L.sync});
@@ -268,11 +274,12 @@ window.onYouTubeIframeAPIReady=()=>{let n=0;vids.forEach(v=>{const d=document.cr
   onStateChange:e=>{const o=PL[v];
    if(e.data===1&&o.pre){o.p.pauseVideo();o.p.unMute();o.pre=false;return}
    if(v!==all[cur].id)return;
-   if(e.data===1){wait=false;prebuffer()}
+   if(e.data===1){wait=false;clearTimeout(stallT);hideTap();if(!TOUCH)prebuffer()}
    if(e.data===3)wait=true;
    if(e.data===0&&!ending){ending=true;done()}ui()},
   onError:()=>{if(v!==all[cur].id)return;wait=false;st.textContent=`Part ${cur+1} won't play here. Use its "Open on YouTube" link.`;ui();if(auto&&cur<all.length-1)setTimeout(()=>play(cur+1),2000)}}})}});
  show()};
 const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{st.textContent="YouTube didn't load. Check your connection, or use the Open on YouTube links."};document.head.appendChild(s);
+setTimeout(()=>{if(!vids.some(v=>PL[v]&&PL[v].ready))st.textContent="YouTube is slow to load here. Check the connection and reload, or use the Open on YouTube links."},12000);
 }
 </script></body></html>
