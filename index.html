@@ -4,96 +4,112 @@
 <title>Café Night Hindi songs practice</title>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#141414,#f2f2ee);--soft:light-dark(#5b5b57,#b9b9b2);--plane:light-dark(#ececE8,#262624);--line:light-dark(#d8d8d4,#3a3a37);--acc:#ffe600;--accInk:#141414}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#141414,#f2f2ee);--soft:light-dark(#5b5b57,#b9b9b2);--plane:light-dark(#ececE8,#2a2a28);--line:light-dark(#d8d8d4,#3a3a37);--acc:#ffe600;--accInk:#141414}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Hanken Grotesk",system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
-h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 8px}
-.lead{color:var(--soft);margin:0 0 14px}
-.top{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center}
-#hold{width:200px;height:200px;border-radius:10px;overflow:hidden;background:#000}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-@media(max-width:520px){.top{grid-template-columns:1fr;position:static}#hold{width:100%;height:200px}}
-button,select{font:700 16px "Hanken Grotesk",system-ui,sans-serif;border:0;border-radius:999px;padding:10px 16px;min-height:44px;min-width:44px;cursor:pointer;background:var(--plane);color:var(--ink)}
-.pri{background:var(--acc);color:var(--accInk)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Hanken Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{padding:18px 0 10px}
+h1{font-size:clamp(26px,6vw,36px);line-height:1.05;margin:0 0 4px}
+.lead{color:var(--soft);margin:0;font-size:15px}
+#hold{width:100%;max-width:420px;aspect-ratio:16/9;min-height:200px;margin:12px auto 0;border-radius:12px;overflow:hidden;background:#000}
+.dock{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0 12px;margin-top:12px}
+.now{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.now b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now span{font-size:14px;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub{font-size:14px;color:var(--soft);margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stop{background:var(--acc);color:var(--accInk);padding:0 6px;border-radius:4px;font-weight:700}
+.seek{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px;align-items:center}
+.seek input{width:100%;height:40px;accent-color:var(--ink);margin:0}
+.btns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+button{font:700 15px "Hanken Grotesk",system-ui,sans-serif;border:0;border-radius:12px;min-height:44px;cursor:pointer;background:var(--plane);color:var(--ink);padding:6px 2px}
+.btns button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px}
+.btns i{font-style:normal;font-size:20px;line-height:1}
+.btns small{font-size:12px;font-weight:700;white-space:nowrap}
+#pp{background:var(--acc);color:var(--accInk)}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-#status{color:var(--soft);font-size:15px;width:100%}
-h2{font-size:22px;margin:26px 0 2px}
-.key{color:var(--soft);font-size:15px;margin:0 0 6px}.key b{color:var(--ink)}
-.clip{padding:12px 0;border-top:1px solid var(--line)}
-.clip.on{background:color-mix(in srgb,var(--acc) 30%,transparent);border-radius:10px;padding-inline:10px}
-.t{font-weight:700}.m{color:var(--soft);font-size:15px;margin-bottom:6px}
-.stop{background:var(--acc);color:var(--accInk);padding:1px 6px;border-radius:4px;font-weight:700}
-.seek{display:flex;align-items:center;gap:10px;margin:4px 0}.seek input{flex:1;height:44px;accent-color:var(--ink);margin:0}
-.seek span{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.row a{color:var(--soft);font-size:15px;margin-left:auto}
-.note{margin-top:30px;color:var(--soft);font-size:15px}.note p{margin:0 0 8px}
-</style></head><body><main>
-<h1>Café Night Hindi songs</h1>
-<p class="lead">Each part plays only what we sing, then stops. Use "Play all" to go through all six in order. Keep your song sheet open for the words.</p>
-<div class="top"><div id="hold"></div>
-<div class="ctl">
-<button class="pri" id="all">▶ Play all</button>
-<button id="stopb">■ Stop</button>
-<button id="loop" aria-pressed="false">🔁 Loop this part</button>
-<label>Speed <select id="speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option></select></label>
-<span id="status" role="status">Loading the player…</span>
-</div></div>
-<div id="list"></div>
-<div class="note">
+button:focus-visible,input:focus-visible,a:focus-visible,.card:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#status{font-size:14px;color:var(--soft);margin-top:6px;min-height:20px}
+h2{font-size:20px;margin:22px 0 2px}
+.key{color:var(--soft);font-size:14px;margin:0 0 6px}.key b{color:var(--ink)}
+.card{display:block;width:100%;text-align:left;background:var(--plane);border-radius:12px;padding:12px 14px;margin:8px 0;font:inherit;color:inherit;min-height:44px}
+.card.on{outline:3px solid var(--acc)}
+.card .t{font-weight:700;font-size:16px}
+.card .m{font-size:14px;color:var(--soft);margin-top:2px}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ink)}
+.yt{font-size:14px;color:var(--soft);display:inline-block;margin:0 0 4px 2px;padding:6px 0}
+footer{color:var(--soft);font-size:14px;margin:28px 0 48px}footer p{margin:0 0 8px}
+@media(min-width:760px){.btns small{font-size:13px}}
+</style></head><body>
+<div class="wrap">
+<header><h1>Café Night Hindi songs</h1><p class="lead">Each part plays only what we sing. Tap a part below to play it, or use the controls.</p>
+<div id="hold"></div></header>
+<div class="dock" role="region" aria-label="Player controls">
+<div class="now"><b id="nt">Part 1: Aao Aao Immanuel</b><span id="tm">0:17 / 1:33</span></div>
+<div class="sub" id="ns">Verse 1, pre-chorus and chorus · <span class="stop">stops at 1:33</span></div>
+<div class="seek"><button id="b5" aria-label="Back 5 seconds">−5s</button><input type="range" id="sl" min="17" max="93" step="1" value="17" aria-label="Move within this part"><button id="f5" aria-label="Forward 5 seconds">+5s</button></div>
+<div class="btns">
+<button id="prev" aria-label="Previous part, or restart this part"><i>⏮</i><small>Back</small></button>
+<button id="pp" aria-label="Play or pause"><i id="ppi">▶</i><small id="ppl">Play</small></button>
+<button id="next" aria-label="Next part"><i>⏭</i><small>Next</small></button>
+<button id="auto" aria-pressed="false" aria-label="Play all, moving on by itself"><i>⏩</i><small>Play all</small></button>
+<button id="loop" aria-pressed="false" aria-label="Loop this part"><i>🔁</i><small>Loop</small></button>
+<button id="speed" aria-label="Playback speed"><i id="spi">1×</i><small>Speed</small></button>
+</div>
+<div id="status" role="status">Loading the player…</div>
+</div>
+<main id="list"></main>
+<footer>
 <p>Keys are my estimate from the recordings. Men sing an octave below the women. Try the video's key first, and use the lower key if the high notes strain.</p>
 <p>The video for song 4 has no Canada verse, so that part plays the Delhi verse, which has the same tune.</p>
-<p>Keep this page open on your screen while it plays. YouTube stops when the phone locks or you switch apps.</p>
+<p>Keep this page open on your screen while it plays. YouTube stops when the screen locks or you switch apps.</p>
 <p>The words aren't on this page, so use your song sheet for them.</p>
+</footer>
 </div>
-</main>
 <script>
 {
 const songs=[
- {n:"1. Aao Aao Immanuel",k:"About C minor",s:"A minor",clips:[{id:"5AtzO2z7lag",a:17,b:93,t:"Verse 1, pre-chorus and chorus"}]},
- {n:"2. Masiha Aaya Hai",k:"A major",s:"G major",clips:[{id:"OOd37fJBRig",a:18,b:175,t:"Chorus, verse 1, chorus, verse 2, chorus"}]},
- {n:"3. Sun Lo Mere Bhaiyo",k:"E major",s:"D major",clips:[{id:"vyUFIQSfk6A",a:15,b:87,t:"Chorus twice, verse 1, Jashan manao"}]},
- {n:"4. Duniya Ke Kone Kone Me",k:"G major",s:"F major",clips:[{id:"nFcaU8TBSpI",a:35,b:66,t:"Duniya verse"},{id:"nFcaU8TBSpI",a:108,b:139,t:"Bharat verse"},{id:"nFcaU8TBSpI",a:181,b:213,t:"Canada verse (Delhi verse tune)"}]}
+ {n:"Aao Aao Immanuel",k:"About C minor",s:"A minor",clips:[{id:"5AtzO2z7lag",a:17,b:93,t:"Verse 1, pre-chorus and chorus"}]},
+ {n:"Masiha Aaya Hai",k:"A major",s:"G major",clips:[{id:"OOd37fJBRig",a:18,b:175,t:"Chorus, verse 1, chorus, verse 2, chorus"}]},
+ {n:"Sun Lo Mere Bhaiyo",k:"E major",s:"D major",clips:[{id:"vyUFIQSfk6A",a:15,b:87,t:"Chorus twice, verse 1, Jashan manao"}]},
+ {n:"Duniya Ke Kone Kone Me",k:"G major",s:"F major",clips:[{id:"nFcaU8TBSpI",a:35,b:66,t:"Duniya verse"},{id:"nFcaU8TBSpI",a:108,b:139,t:"Bharat verse"},{id:"nFcaU8TBSpI",a:181,b:213,t:"Canada verse (Delhi verse tune)"}]}
 ];
-const all=[];songs.forEach(s=>s.clips.forEach(c=>{c.i=all.length;c.song=s.n;all.push(c)}));
+const all=[];songs.forEach((s,si)=>s.clips.forEach(c=>{c.i=all.length;c.song=s.n;all.push(c)}));
 const f=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
 const $=id=>document.getElementById(id);
-$("list").innerHTML=songs.map(s=>`<h2>${s.n}</h2><p class="key">Video key: <b>${s.k}</b> · Lower option: <b>${s.s}</b></p>`+s.clips.map(c=>`<div class="clip" id="r${c.i}">
-<div class="t">Part ${c.i+1}: ${c.t}</div>
-<div class="m">Starts ${f(c.a)} · <span class="stop">stops at ${f(c.b)}</span> · ${c.b-c.a} seconds</div>
-<div class="seek"><input type="range" id="s${c.i}" min="${c.a}" max="${c.b}" step="1" value="${c.a}" aria-label="Move within part ${c.i+1}"><span id="tm${c.i}">${f(c.a)} / ${f(c.b)}</span></div>
-<div class="row"><button data-act="pp" data-i="${c.i}" id="pp${c.i}" aria-label="Play or pause part ${c.i+1}">▶ Play</button><button data-act="re" data-i="${c.i}">⟲ Restart</button><button data-act="b5" data-i="${c.i}" aria-label="Back 5 seconds">−5s</button><button data-act="f5" data-i="${c.i}" aria-label="Forward 5 seconds">+5s</button><a href="https://www.youtube.com/watch?v=${c.id}&t=${c.a}s" target="_blank" rel="noopener">Open on YouTube at ${f(c.a)}</a></div>
-</div>`).join("")).join("");
-let P=null,ready=false,cur=-1,chain=false,loop=false,drag=-1,timer=null,rate=1,loaded="";
-const st=$("status");
-const playing=()=>P&&ready&&P.getPlayerState()===1;
-function mark(){all.forEach(c=>{$("r"+c.i).classList.toggle("on",c.i===cur);$("pp"+c.i).textContent=(c.i===cur&&playing())?"❚❚ Pause":"▶ Play"})}
-function show(i,t){const c=all[i];const v=Math.max(c.a,Math.min(c.b,t));if(drag!==i)$("s"+i).value=Math.floor(v);$("tm"+i).textContent=f(v)+" / "+f(c.b)}
-function start(i,at,ch){if(!ready)return;const c=all[i];if(cur>=0&&cur!==i)show(cur,all[cur].a);cur=i;chain=ch;const s=at??c.a;
- P.loadVideoById({videoId:c.id,startSeconds:s,endSeconds:c.b});loaded=c.id;try{P.setPlaybackRate(rate)}catch(e){}
- st.textContent=`Part ${i+1} of ${all.length}: ${c.song}, ${c.t}`;tick();mark()}
-function seek(i,t){const c=all[i];t=Math.max(c.a,Math.min(c.b-1,t));if(i===cur&&loaded===c.id){P.seekTo(t,true);if(!playing())P.playVideo();show(i,t)}else start(i,t,false)}
-function tick(){clearInterval(timer);timer=setInterval(()=>{if(cur<0||!ready)return;const c=all[cur],t=P.getCurrentTime();show(cur,t);if(t>=c.b-0.2&&playing()){P.pauseVideo();done()}},200)}
-function done(){const c=all[cur];show(cur,c.b);if(loop){seek(cur,c.a);return}if(chain&&cur<all.length-1){start(cur+1,null,true);return}clearInterval(timer);st.textContent=chain?"All six parts done":`Part ${cur+1} finished`;chain=false;mark()}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const i=+b.dataset.i,a=b.dataset.act;if(!ready){st.textContent="The player is still loading. Try again in a moment.";return}
- if(a==="pp"){if(i===cur&&playing()){P.pauseVideo();chain=false}else if(i===cur&&loaded===all[i].id&&P.getCurrentTime()<all[i].b-0.5){P.playVideo()}else start(i,null,false)}
- if(a==="re")seek(i,all[i].a);
- const now=(i===cur&&loaded===all[i].id)?P.getCurrentTime():all[i].a;
- if(a==="b5")seek(i,now-5);if(a==="f5")seek(i,now+5);
- setTimeout(mark,300)});
-document.addEventListener("input",e=>{if(e.target.type!=="range")return;const i=+e.target.id.slice(1);drag=i;$("tm"+i).textContent=f(+e.target.value)+" / "+f(all[i].b)});
-document.addEventListener("change",e=>{if(e.target.type!=="range")return;const i=+e.target.id.slice(1);drag=-1;if(ready)seek(i,+e.target.value)});
-$("all").onclick=()=>ready&&start(0,null,true);
-$("stopb").onclick=()=>{chain=false;if(ready)P.pauseVideo();st.textContent="Stopped";mark()};
-$("loop").onclick=e=>{loop=!loop;e.currentTarget.setAttribute("aria-pressed",loop)};
-$("speed").onchange=e=>{rate=+e.target.value;if(ready)try{P.setPlaybackRate(rate)}catch(x){}};
+$("list").innerHTML=songs.map((s,si)=>`<h2>${si+1}. ${s.n}</h2><p class="key">Video key: <b>${s.k}</b> · Lower option: <b>${s.s}</b></p>`+s.clips.map(c=>`<button class="card" data-i="${c.i}" id="c${c.i}"><div class="t">Part ${c.i+1}: ${c.t}</div><div class="m">${f(c.a)} to ${f(c.b)} · <span class="stop">stops at ${f(c.b)}</span></div><div class="bar"><i id="p${c.i}"></i></div></button><a class="yt" href="https://www.youtube.com/watch?v=${c.id}&t=${c.a}s" target="_blank" rel="noopener">Open on YouTube at ${f(c.a)}</a>`).join("")).join("");
+let P=null,ready=false,cur=0,loaded="",auto=false,loop=false,rate=1,drag=false,timer=null,ending=false;
+const st=$("status"),sl=$("sl");
+const playing=()=>ready&&P.getPlayerState()===1;
+function ui(){const c=all[cur];$("nt").textContent=`Part ${cur+1}: ${c.song}`;$("ns").innerHTML=`${c.t} · <span class="stop">stops at ${f(c.b)}</span>`;sl.min=c.a;sl.max=c.b;
+ all.forEach(x=>$("c"+x.i).classList.toggle("on",x.i===cur));const p=playing();$("ppi").textContent=p?"❚❚":"▶";$("ppl").textContent=p?"Pause":"Play"}
+function showT(t){const c=all[cur];t=Math.max(c.a,Math.min(c.b,t));if(!drag)sl.value=Math.floor(t);$("tm").textContent=f(drag?+sl.value:t)+" / "+f(c.b);$("p"+cur).style.width=((t-c.a)/(c.b-c.a)*100)+"%"}
+function load(i,at,go=true){if(!ready){st.textContent="The player is still loading. Try again in a moment.";return}cur=i;const c=all[i];ending=false;
+ try{P.setVolume(0)}catch(e){}
+ if(go)P.loadVideoById({videoId:c.id,startSeconds:at??c.a,endSeconds:c.b});else P.cueVideoById({videoId:c.id,startSeconds:at??c.a,endSeconds:c.b});
+ loaded=c.id;try{P.setPlaybackRate(rate)}catch(e){}st.textContent=go?`Playing part ${i+1} of ${all.length}`:`Part ${i+1} is ready. Tap Play.`;ui();showT(at??c.a);tick()}
+function seek(t){const c=all[cur];t=Math.max(c.a,Math.min(c.b-1,t));if(loaded===c.id&&ready&&P.getPlayerState()!==-1&&P.getPlayerState()!==5){P.seekTo(t,true);if(!playing())P.playVideo();showT(t)}else load(cur,t)}
+function tick(){clearInterval(timer);timer=setInterval(()=>{if(!ready||loaded!==all[cur].id)return;const c=all[cur],t=P.getCurrentTime();showT(t);
+ if(playing()){const v=Math.max(0,Math.min(1,(t-c.a)/1,(c.b-t)/2));try{P.setVolume(Math.round(v*100))}catch(e){}}
+ if(t>=c.b-0.25&&playing()&&!ending){ending=true;P.pauseVideo();done()}},150)}
+function done(){const c=all[cur];showT(c.b);if(loop){load(cur,c.a);return}if(auto&&cur<all.length-1){load(cur+1);return}
+ st.textContent=auto?"All six parts done":(cur<all.length-1?`Part ${cur+1} finished. Tap Next for part ${cur+2}.`:"That was the last part.");ui()}
+$("pp").onclick=()=>{if(!ready)return;if(playing()){P.pauseVideo();st.textContent="Paused"}else if(loaded===all[cur].id&&P.getCurrentTime()<all[cur].b-0.5&&P.getPlayerState()!==5&&P.getPlayerState()!==-1){P.playVideo();st.textContent=`Playing part ${cur+1} of ${all.length}`}else load(cur);setTimeout(ui,250)};
+$("next").onclick=()=>{if(cur<all.length-1)load(cur+1);else st.textContent="That was the last part."};
+$("prev").onclick=()=>{const t=(ready&&loaded===all[cur].id)?P.getCurrentTime():all[cur].a;if(t-all[cur].a>3||cur===0)load(cur);else load(cur-1)};
+$("b5").onclick=()=>seek(((ready&&loaded===all[cur].id)?P.getCurrentTime():all[cur].a)-5);
+$("f5").onclick=()=>seek(((ready&&loaded===all[cur].id)?P.getCurrentTime():all[cur].a)+5);
+$("auto").onclick=e=>{auto=!auto;e.currentTarget.setAttribute("aria-pressed",auto);st.textContent=auto?"Play all is on: each part moves on to the next by itself.":"Play all is off: tap Next to move on."};
+$("loop").onclick=e=>{loop=!loop;e.currentTarget.setAttribute("aria-pressed",loop);st.textContent=loop?"Loop is on: this part repeats.":"Loop is off."};
+$("speed").onclick=()=>{rate=rate===1?0.75:1;$("spi").textContent=rate+"×";if(ready)try{P.setPlaybackRate(rate)}catch(e){}st.textContent=`Speed ${rate}×`};
+sl.addEventListener("input",()=>{drag=true;$("tm").textContent=f(+sl.value)+" / "+f(all[cur].b)});
+sl.addEventListener("change",()=>{drag=false;seek(+sl.value)});
+$("list").addEventListener("click",e=>{const b=e.target.closest(".card");if(b)load(+b.dataset.i)});
+ui();
 window.onYouTubeIframeAPIReady=()=>{const d=document.createElement("div");d.id="yt";$("hold").appendChild(d);
- P=new YT.Player("yt",{width:"100%",height:"100%",playerVars:{playsinline:1,rel:0,modestbranding:1},
- events:{onReady:()=>{ready=true;st.textContent="Ready. Tap Play all, or Play on any part."},
-  onStateChange:e=>{if(e.data===0&&cur>=0)done();if(e.data===1)tick();mark()},
-  onError:e=>{st.textContent=`Part ${cur+1} won't play here. Use its "Open on YouTube" link.`;if(chain&&cur<all.length-1)setTimeout(()=>start(cur+1,null,true),2000)}}})};
+ P=new YT.Player("yt",{width:"100%",height:"100%",playerVars:{playsinline:1,rel:0},
+ events:{onReady:()=>{ready=true;load(0,null,false)},
+  onStateChange:e=>{if(e.data===0&&!ending){ending=true;done()}ui()},
+  onError:()=>{st.textContent=`Part ${cur+1} won't play here. Use its "Open on YouTube" link.`;if(auto&&cur<all.length-1)setTimeout(()=>load(cur+1),2000)}}})};
 const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{st.textContent="YouTube didn't load. Check your connection, or use the Open on YouTube links."};document.head.appendChild(s);
 }
 </script></body></html>
